@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Server Dashboard</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts (Inter + JetBrains Mono + Silkscreen for Gaming aesthetics) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#e8f5e9',
+                            100: '#c8e6c9',
+                            500: '#4CAF50', // Default Minecraft Green
+                            600: '#43a047',
+                            700: '#388e3c',
+                            glow: 'rgba(76, 175, 80, 0.4)'
+                        },
+                        mc: {
+                            bg: '#090d16',
+                            card: 'rgba(18, 26, 43, 0.65)',
+                            cardHover: 'rgba(25, 36, 58, 0.8)',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            borderLight: 'rgba(255, 255, 255, 0.15)',
+                            text: '#f1f5f9',
+                            muted: '#94a3b8',
+                            online: '#4CAF50',
+                            offline: '#F44336',
+                            aternos: '#2884d8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        craft: ['Silkscreen', 'cursive']
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                        'slide-up': 'slideUp 0.3s ease-out forwards',
+                        'fade-in': 'fadeIn 0.2s ease-in forwards',
+                        'shimmer': 'shimmer 1.5s infinite linear'
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(76, 175, 80, 0.4)' },
+                            '50%': { boxShadow: '0 0 30px rgba(76, 175, 80, 0.8)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(15px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Custom CSS & Glassmorphism Utilities */
+        :root {
+            --accent-color: #4CAF50;
+            --accent-glow: rgba(76, 175, 80, 0.3);
+        }
+
+        body {
+            background-color: #080c14;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(40, 132, 216, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, var(--accent-glow) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(15, 23, 42, 0.8) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: rgba(18, 26, 43, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-card-interactive {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-interactive:hover {
+            background: rgba(26, 38, 62, 0.8);
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        /* Circular Gauge Animations */
+        .circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 3.8;
+        }
+        .circle-progress {
+            fill: none;
+            stroke-width: 3.8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s ease-in-out, stroke 0.3s ease;
+        }
+
+        /* Skeleton Shimmer Loading */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+        }
+
+        /* Dynamic Accent Elements */
+        .accent-text { color: var(--accent-color); }
+        .accent-bg { background-color: var(--accent-color); }
+        .accent-border { border-color: var(--accent-color); }
+
+        /* Button Ripple Effect */
+        .btn-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-ripple::after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
+            background-repeat: no-repeat;
+            background-position: 50%;
+            transform: scale(10, 10);
+            opacity: 0;
+            transition: transform .5s, opacity 1s;
+        }
+        .btn-ripple:active::after {
+            transform: scale(0, 0);
+            opacity: .3;
+            transition: 0s;
+        }
+
+        /* MOTD Color Formatting */
+        .motd-container {
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body class="text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white pb-12">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-950/80 border-b border-white/10 px-4 lg:px-8 py-3.5 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            
+            <!-- Logo and Status Title -->
+            <div class="flex items-center gap-3.5 w-full md:w-auto">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-brand-500/20 text-white font-craft text-xl border border-white/20">
+                    <i class="fa-solid fa-cube"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-craft text-base tracking-wide text-white">MC-DASHBOARD</h1>
+                        <span id="header-status-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-slate-400 border border-white/10 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-slate-500"></span> Checking...
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-mono flex items-center gap-2">
+                        <span id="active-server-display">play.hypixel.net</span>
+                        <button onclick="copyToClipboard(currentServerIp)" title="Copy Server IP" class="hover:text-white transition-colors">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Server Input Bar & Presets -->
+            <div class="flex items-center gap-2 w-full md:w-auto max-w-md">
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-server absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="server-ip-input" placeholder="Enter server IP (e.g., play.hypixel.net)" 
+                        value="play.hypixel.net"
+                        class="w-full bg-slate-900/80 border border-white/10 rounded-xl pl-9 pr-24 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all font-mono">
+                    
+                    <button onclick="applyNewServerIp()" 
+                        class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-1 bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold rounded-lg transition-all shadow-md btn-ripple flex items-center gap-1">
+                        <span>Fetch</span>
+                    </button>
+                </div>
+
+                <!-- Server Presets Quick Dropdown -->
+                <div class="relative group">
+                    <button class="p-2 bg-slate-900/80 border border-white/10 rounded-xl hover:bg-slate-800 text-slate-300 text-sm transition-colors">
+                        <i class="fa-solid fa-list text-xs"></i>
+                    </button>
+                    <div class="absolute right-0 top-full mt-2 w-48 bg-slate-900 border border-white/10 rounded-xl shadow-2xl p-1 hidden group-hover:block z-50">
+                        <div class="px-2 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Presets</div>
+                        <button onclick="setPresetIp('play.hypixel.net')" class="w-full text-left px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 rounded-lg flex justify-between items-center">
+                            <span>Hypixel</span> <span class="text-[10px] text-slate-500 font-mono">Java</span>
+                        </button>
+                        <button onclick="setPresetIp('pika.host')" class="w-full text-left px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 rounded-lg flex justify-between items-center">
+                            <span>Pika Network</span> <span class="text-[10px] text-slate-500 font-mono">Java</span>
+                        </button>
+                        <button onclick="setPresetIp('mc.hypixel.net')" class="w-full text-left px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 rounded-lg flex justify-between items-center">
+                            <span>Hypixel Alt</span> <span class="text-[10px] text-slate-500 font-mono">Java</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Header Controls (Timer, Refresh, Settings) -->
+            <div class="flex items-center gap-2 self-end md:self-auto">
+                
+                <!-- Auto Refresh Indicator Button -->
+                <div id="countdown-pill" class="flex items-center gap-2 px-3 py-1.5 bg-slate-900/80 border border-white/10 rounded-xl text-xs text-slate-300 font-mono">
+                    <i class="fa-solid fa-arrows-rotate text-brand-500 animate-spin-slow"></i>
+                    <span id="countdown-text">10s</span>
+                </div>
+
+                <button onclick="manualRefresh()" id="refresh-btn" 
+                    title="Manual Refresh Status" 
+                    class="p-2.5 bg-slate-900/80 border border-white/10 rounded-xl hover:bg-slate-800 hover:text-white text-slate-300 text-sm transition-all btn-ripple active:scale-95">
+                    <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                </button>
+
+                <button onclick="toggleSettingsModal(true)" 
+                    title="Open Settings" 
+                    class="p-2.5 bg-slate-900/80 border border-white/10 rounded-xl hover:bg-slate-800 hover:text-white text-slate-300 text-sm transition-all active:scale-95">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 lg:px-8 pt-6">
+        
+        <!-- Tab Navigation Bar -->
+        <div class="flex items-center gap-2 border-b border-white/10 pb-3 mb-6 overflow-x-auto scrollbar-none">
+            <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all bg-brand-500/10 text-brand-500 border border-brand-500/30">
+                <i class="fa-solid fa-gauge-high"></i> Overview
+            </button>
+            <button onclick="switchTab('console')" id="tab-console" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fa-solid fa-terminal"></i> Console <span class="px-1.5 py-0.2 text-[10px] bg-slate-800 rounded font-mono">SIM</span>
+            </button>
+            <button onclick="switchTab('files')" id="tab-files" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fa-solid fa-folder-tree"></i> Files <span class="px-1.5 py-0.2 text-[10px] bg-slate-800 rounded font-mono">SIM</span>
+            </button>
+        </div>
+
+        <!-- ================= OVERVIEW TAB CONTENT ================= -->
+        <div id="view-overview" class="tab-view space-y-6 animate-fade-in">
+
+            <!-- Top Grid: Server Status Card + Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Main Status Card (2 cols on lg) -->
+                <div class="lg:col-span-2 glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between">
+                    <!-- Ambient Glow Effect -->
+                    <div id="status-card-glow" class="absolute -right-16 -top-16 w-48 h-48 bg-brand-500/20 rounded-full blur-3xl pointer-events-none transition-all duration-700"></div>
+
+                    <div>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                            <!-- Favicon & Server Title -->
+                            <div class="flex items-center gap-4">
+                                <div class="relative">
+                                    <img id="server-favicon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" 
+                                         alt="Server Favicon" 
+                                         class="w-16 h-16 rounded-2xl bg-slate-900 border border-white/10 p-1 object-contain shadow-inner"
+                                         onerror="this.src='https://placehold.co/64x64/1e293b/475569?text=MC'">
+                                    <div id="status-dot-indicator" class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand-500 border-2 border-slate-950 flex items-center justify-center text-[10px] text-white font-bold shadow-lg">
+                                        ✓
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h2 id="server-title-name" class="text-xl font-bold text-white tracking-wide">Minecraft Server</h2>
+                                        <span id="server-edition-tag" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-300 rounded border border-white/10">JAVA</span>
+                                    </div>
+                                    <p id="server-software-display" class="text-xs text-slate-400 font-mono mt-0.5">Software: Loading...</p>
+                                </div>
+                            </div>
+
+                            <!-- Live Status Indicator -->
+                            <div id="status-pill" class="px-4 py-1.5 rounded-xl bg-brand-500/10 border border-brand-500/30 text-brand-500 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-brand-500/10">
+                                <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
+                                <span id="status-text">ONLINE</span>
+                            </div>
+                        </div>
+
+                        <!-- MOTD Container -->
+                        <div class="py-4">
+                            <p class="text-xs text-slate-400 font-semibold mb-1 uppercase tracking-wider">Message of the Day (MOTD)</p>
+                            <div id="motd-box" class="glass-card bg-slate-950/60 p-3.5 rounded-xl text-sm font-mono leading-relaxed border border-white/5 min-h-[60px] flex items-center">
+                                <div class="skeleton h-4 w-3/4 rounded"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Meta Details -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-xs">
+                        <div>
+                            <span class="text-slate-400 block font-medium">Version</span>
+                            <span id="meta-version" class="font-mono text-slate-200 font-semibold">1.20.x</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block font-medium">Protocol</span>
+                            <span id="meta-protocol" class="font-mono text-slate-200 font-semibold">-</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block font-medium">Port</span>
+                            <span id="meta-port" class="font-mono text-slate-200 font-semibold">25565</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block font-medium">Last Checked</span>
+                            <span id="meta-last-updated" class="font-mono text-slate-200 font-semibold">Just now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Card (1 col on lg) -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-400"></i> Quick Actions
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-5">Manage and interact with your server instantly.</p>
+
+                        <div class="space-y-3">
+                            <!-- Open Aternos -->
+                            <a href="https://aternos.org/server/" target="_blank" rel="noopener noreferrer" 
+                                class="w-full flex items-center justify-between px-4 py-3 bg-mc-aternos/20 hover:bg-mc-aternos/30 text-sky-300 border border-mc-aternos/40 rounded-xl font-medium text-sm transition-all btn-ripple group">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-sky-400 group-hover:scale-110 transition-transform"></i>
+                                    Open Aternos Panel
+                                </span>
+                                <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                            </a>
+
+                            <!-- Join Server Direct Link / Copy -->
+                            <button onclick="triggerJoinServer()" 
+                                class="w-full flex items-center justify-between px-4 py-3 bg-brand-500/20 hover:bg-brand-500/30 text-brand-500 border border-brand-500/30 rounded-xl font-medium text-sm transition-all btn-ripple group">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-gamepad text-brand-500 group-hover:scale-110 transition-transform"></i>
+                                    Join Server Direct
+                                </span>
+                                <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                            </button>
+
+                            <!-- Copy Server IP -->
+                            <button onclick="copyToClipboard(currentServerIp)" 
+                                class="w-full flex items-center justify-between px-4 py-3 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-white/10 rounded-xl font-medium text-sm transition-all btn-ripple group">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-regular fa-copy text-slate-400 group-hover:scale-110 transition-transform"></i>
+                                    Copy Server IP
+                                </span>
+                                <span class="text-xs font-mono text-slate-400">IP</span>
+                            </button>
+
+                            <!-- Force Refresh Status -->
+                            <button onclick="manualRefresh()" 
+                                class="w-full flex items-center justify-between px-4 py-3 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-white/10 rounded-xl font-medium text-sm transition-all btn-ripple group">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-rotate-right text-slate-400 group-hover:rotate-180 transition-transform duration-500"></i>
+                                    Refresh Server Status
+                                </span>
+                                <span class="text-xs font-mono text-slate-400">Now</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Small Tip/Notice -->
+                    <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-500 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-slate-400"></i>
+                        <span>Auto refresh updates status automatically.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance & Gauges Row -->
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-brand-500"></i> Server Performance & Health
+                        </h3>
+                        <p class="text-xs text-slate-400">Real-time latency, capacity occupancy, and estimated response quality.</p>
+                    </div>
+                    <span class="text-xs font-mono bg-slate-800 px-2.5 py-1 rounded-lg border border-white/10 text-slate-300">
+                        Live Metrics
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                    
+                    <!-- Gauge 1: Player Capacity -->
+                    <div class="flex flex-col items-center glass-card bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="gauge-players-path" class="circle-progress stroke-brand-500" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center justify-center text-center">
+                                <span id="gauge-players-val" class="text-lg font-bold font-mono text-white">0%</span>
+                                <span class="text-[10px] text-slate-400">Capacity</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-300 mt-2">Player Load</span>
+                        <span id="gauge-players-sub" class="text-[11px] text-slate-500 font-mono">0 / 0 Online</span>
+                    </div>
+
+                    <!-- Gauge 2: Ping Latency -->
+                    <div class="flex flex-col items-center glass-card bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="gauge-ping-path" class="circle-progress stroke-emerald-400" stroke-dasharray="85, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center justify-center text-center">
+                                <span id="gauge-ping-val" class="text-lg font-bold font-mono text-white">-- ms</span>
+                                <span class="text-[10px] text-slate-400">Latency</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-300 mt-2">Server Ping</span>
+                        <span id="gauge-ping-sub" class="text-[11px] text-emerald-400 font-mono">Optimal</span>
+                    </div>
+
+                    <!-- Gauge 3: Health Score -->
+                    <div class="flex flex-col items-center glass-card bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="gauge-health-path" class="circle-progress stroke-cyan-400" stroke-dasharray="98, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center justify-center text-center">
+                                <span id="gauge-health-val" class="text-lg font-bold font-mono text-white">99%</span>
+                                <span class="text-[10px] text-slate-400">Health</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-300 mt-2">Server Rating</span>
+                        <span id="gauge-health-sub" class="text-[11px] text-cyan-400 font-mono">20 TPS (Est.)</span>
+                    </div>
+
+                    <!-- Gauge 4: Protocol Readiness -->
+                    <div class="flex flex-col items-center glass-card bg-slate-950/40 p-4 rounded-xl border border-white/5">
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="gauge-proto-path" class="circle-progress stroke-purple-400" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center justify-center text-center">
+                                <span id="gauge-proto-val" class="text-base font-bold font-mono text-white">Java</span>
+                                <span class="text-[10px] text-slate-400">Edition</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-300 mt-2">Compatibility</span>
+                        <span id="gauge-proto-sub" class="text-[11px] text-purple-400 font-mono">Vanilla / Bungee</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Bottom Grid: Players List + Detailed Server Info -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Online Players Card -->
+                <div class="lg:col-span-2 glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-users text-sky-400"></i> Online Players
+                                    <span id="player-count-pill" class="px-2 py-0.5 text-xs bg-slate-800 rounded-full font-mono text-brand-500 border border-brand-500/30">0 / 0</span>
+                                </h3>
+                                <p class="text-xs text-slate-400">Live active players currently connected to the server.</p>
+                            </div>
+
+                            <!-- Player Search Filter -->
+                            <div class="relative w-full sm:w-48">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                                <input type="text" id="player-search-input" onkeyup="filterPlayers()" placeholder="Search players..." 
+                                    class="w-full bg-slate-900/80 border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+
+                        <!-- Player Grid Container -->
+                        <div id="player-list-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1">
+                            <!-- Players dynamically inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+                        <span>Avatars rendered via <a href="https://mc-heads.net" target="_blank" class="text-sky-400 hover:underline">mc-heads.net</a></span>
+                        <span id="player-list-status-note" class="font-mono text-[11px] text-slate-500">Updated with live query API</span>
+                    </div>
+                </div>
+
+                <!-- Technical Server Information Card -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="text-base font-bold text-white mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-brand-500"></i> Server Details
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">Detailed specs and connection data.</p>
+
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="p-2.5 bg-slate-950/50 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-400">Host Address</span>
+                            <span id="info-host" class="text-slate-200 font-semibold truncate max-w-[150px]">play.hypixel.net</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-950/50 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-400">Port Number</span>
+                            <span id="info-port" class="text-slate-200 font-semibold">25565</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-950/50 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-400">Server Type</span>
+                            <span id="info-edition" class="text-brand-500 font-semibold">Java Edition</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-950/50 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-400">Software Engine</span>
+                            <span id="info-software" class="text-slate-200 font-semibold">Paper / Spigot</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-950/50 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-400">Current Map</span>
+                            <span id="info-map" class="text-slate-200 font-semibold">world</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-950/50 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-400">EULA Status</span>
+                            <span id="info-eula" class="text-emerald-400 font-semibold">Passed</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================= SIMULATED CONSOLE TAB CONTENT ================= -->
+        <div id="view-console" class="tab-view hidden space-y-4 animate-fade-in">
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-emerald-400"></i> Server Terminal Console (Simulation)
+                        </h3>
+                        <p class="text-xs text-slate-400">Displays simulated server logs, status syncs, and event logs.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="clearConsole()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-xl font-mono transition-colors">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Clear
+                        </button>
+                        <button onclick="copyConsoleLogs()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-xl font-mono transition-colors">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy Logs
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Console Window Box -->
+                <div id="console-output" class="w-full h-96 bg-slate-950/90 border border-white/10 rounded-xl p-4 font-mono text-xs overflow-y-auto space-y-1.5 leading-relaxed selection:bg-brand-500/40">
+                    <!-- Dynamic logs stream here -->
+                </div>
+
+                <!-- Console Command Input Box -->
+                <div class="mt-3 flex items-center gap-2">
+                    <div class="relative flex-grow">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono text-xs">&gt;</span>
+                        <input type="text" id="console-input" onkeydown="handleConsoleInput(event)" placeholder="Type a command (e.g. /help, /status, /list, /say Hello)..." 
+                            class="w-full bg-slate-950/80 border border-white/10 rounded-xl pl-8 pr-4 py-2 text-xs font-mono text-emerald-400 placeholder-slate-600 focus:outline-none focus:border-brand-500">
+                    </div>
+                    <button onclick="sendSimulatedCommand()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold rounded-xl transition-all btn-ripple">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SIMULATED FILE EXPLORER TAB CONTENT ================= -->
+        <div id="view-files" class="tab-view hidden animate-fade-in">
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-folder-tree text-amber-400"></i> Server File Explorer (Simulation)
+                        </h3>
+                        <p class="text-xs text-slate-400">Browse mock server files, configs, and plugins in read-only mode.</p>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono">Read-Only Mode</span>
+                </div>
+
+                <!-- Split Pane File Explorer -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border border-white/10 rounded-xl overflow-hidden bg-slate-950/80 min-h-[420px]">
+                    
+                    <!-- Left Folder Navigation Tree -->
+                    <div class="p-3 border-r border-white/10 bg-slate-900/50 overflow-y-auto max-h-[450px]">
+                        <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2 px-2">Directory Tree</div>
+                        <div id="file-tree-container" class="space-y-1 text-xs font-mono">
+                            <!-- Tree generated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Right Code/Text File Viewer -->
+                    <div class="md:col-span-2 p-4 flex flex-col justify-between bg-slate-950/90 overflow-hidden">
+                        <div>
+                            <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <i id="preview-file-icon" class="fa-solid fa-file-code text-brand-500 text-sm"></i>
+                                    <span id="preview-file-name" class="font-mono text-xs text-slate-200 font-bold">server.properties</span>
+                                </div>
+                                <span id="preview-file-size" class="text-[10px] font-mono bg-slate-800 text-slate-400 px-2 py-0.5 rounded">1.2 KB</span>
+                            </div>
+
+                            <!-- Read-only Editor Box -->
+                            <div class="relative">
+                                <pre id="preview-file-content" class="w-full h-72 overflow-auto font-mono text-xs text-slate-300 p-3 bg-slate-900/60 rounded-lg border border-white/5 leading-relaxed selection:bg-brand-500/30 whitespace-pre-wrap"></pre>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-500">
+                            <span>Simulated Config Editor</span>
+                            <button onclick="copyFileContent()" class="text-sky-400 hover:underline flex items-center gap-1 font-mono text-xs">
+                                <i class="fa-regular fa-copy"></i> Copy File
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden animate-fade-in">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-white/10 shadow-2xl relative">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-brand-500"></i> Dashboard Settings
+                </h3>
+                <button onclick="toggleSettingsModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                
+                <!-- Default Server IP -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Default Server Address</label>
+                    <input type="text" id="setting-default-ip" value="play.hypixel.net" 
+                        class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+
+                <!-- Auto Refresh Interval -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Auto-Refresh Interval</label>
+                    <select id="setting-refresh-interval" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                        <option value="5000">Every 5 Seconds</option>
+                        <option value="10000" selected>Every 10 Seconds (Recommended)</option>
+                        <option value="30000">Every 30 Seconds</option>
+                        <option value="60000">Every 1 Minute</option>
+                        <option value="0">Disabled (Manual Only)</option>
+                    </select>
+                </div>
+
+                <!-- Theme Accent Color Selector -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-2">Accent Color Theme</label>
+                    <div class="grid grid-cols-5 gap-2">
+                        <button onclick="setAccentTheme('#4CAF50', 'brand')" title="Minecraft Emerald Green" class="h-9 rounded-xl bg-[#4CAF50] border-2 border-white/20 hover:scale-105 transition-transform flex items-center justify-center text-white text-xs">✓</button>
+                        <button onclick="setAccentTheme('#00BCD4', 'cyan')" title="Diamond Blue" class="h-9 rounded-xl bg-[#00BCD4] border-2 border-white/20 hover:scale-105 transition-transform"></button>
+                        <button onclick="setAccentTheme('#9C27B0', 'purple')" title="Amethyst Purple" class="h-9 rounded-xl bg-[#9C27B0] border-2 border-white/20 hover:scale-105 transition-transform"></button>
+                        <button onclick="setAccentTheme('#FF9800', 'amber')" title="Gold Amber" class="h-9 rounded-xl bg-[#FF9800] border-2 border-white/20 hover:scale-105 transition-transform"></button>
+                        <button onclick="setAccentTheme('#F44336', 'red')" title="Redstone Red" class="h-9 rounded-xl bg-[#F44336] border-2 border-white/20 hover:scale-105 transition-transform"></button>
+                    </div>
+                </div>
+
+                <!-- LocalStorage Clear -->
+                <div class="pt-2 border-t border-white/10 flex justify-between items-center">
+                    <span class="text-xs text-slate-400">Reset Dashboard Settings</span>
+                    <button onclick="resetSettings()" class="px-3 py-1 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg text-xs font-mono">Reset</button>
+                </div>
+
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/10 flex justify-end gap-2">
+                <button onclick="toggleSettingsModal(false)" class="px-4 py-2 bg-slate-800 text-slate-300 text-xs rounded-xl hover:bg-slate-700 transition-all">Cancel</button>
+                <button onclick="saveDashboardSettings()" class="px-4 py-2 bg-brand-500 text-white text-xs font-semibold rounded-xl hover:bg-brand-600 transition-all btn-ripple">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Modern Minecraft Server Dashboard State & Logic Engine */
+
+        // State Variables
+        let currentServerIp = "play.hypixel.net";
+        let autoRefreshInterval = 10000; // ms
+        let timerCountdown = 10;
+        let refreshTimerId = null;
+        let countdownTimerId = null;
+        let currentAccentColor = "#4CAF50";
+        let currentServerData = null;
+        let consoleLogs = [];
+
+        // Simulated File Directory JSON
+        const SIMULATED_FILES = {
+            "server.properties": {
+                type: "file",
+                icon: "fa-cog text-slate-400",
+                size: "1.2 KB",
+                content: `# Minecraft Server Properties
+# Generated by Dashboard Simulation
+difficulty=easy
+pvp=true
+max-players=20
+gamemode=survival
+enable-command-block=true
+view-distance=10
+allow-flight=false
+server-port=25565
+motd=A Minecraft Server Powered by Aternos & MC-Dash`
+            },
+            "spigot.yml": {
+                type: "file",
+                icon: "fa-file-code text-amber-400",
+                size: "3.4 KB",
+                content: `# Spigot Engine Configuration
+config-version: 12
+settings:
+  debug: false
+  bungeecord: false
+  sample-count: 12
+  player-shuffle: 0
+messages:
+  whitelist: You are not whitelisted on this server!
+  unknown-command: Unknown command. Type "/help" for help.`
+            },
+            "world": {
+                type: "folder",
+                children: {
+                    "level.dat": { type: "file", icon: "fa-database text-emerald-400", size: "128 KB", content: "[NBT Binary Data: World Seed = -49281940129410294, Spawn X=120 Y=64 Z=-230]" },
+                    "session.lock": { type: "file", icon: "fa-lock text-red-400", size: "4 Bytes", content: "Session Lock Timestamp: 17824891002" }
+                }
+            },
+            "plugins": {
+                type: "folder",
+                children: {
+                    "EssentialsX.jar": { type: "file", icon: "fa-cube text-sky-400", size: "2.4 MB", content: "[JAR Plugin: EssentialsX v2.20.1 - Commands, Economy, Teleports & Admin Tools]" },
+                    "LuckPerms.jar": { type: "file", icon: "fa-cube text-purple-400", size: "3.1 MB", content: "[JAR Plugin: LuckPerms v5.4 - Advanced Permissions Management]" },
+                    "Essentials": {
+                        type: "folder",
+                        children: {
+                            "config.yml": { type: "file", icon: "fa-sliders text-amber-400", size: "18.5 KB", content: "ops-name-color: '4'\nnickname-prefix: '~'\nteleport-cooldown: 0\nteleport-delay: 3" }
+                        }
+                    }
+                }
+            },
+            "mods": {
+                type: "folder",
+                children: {
+                    "Sodium-1.20.4.jar": { type: "file", icon: "fa-bolt text-emerald-400", size: "1.8 MB", content: "[JAR Fabric Mod: Sodium Rendering Engine Optimization]" }
+                }
+            },
+            "config": {
+                type: "folder",
+                children: {
+                    "paper-global.yml": { type: "file", icon: "fa-sliders text-sky-400", size: "8.2 KB", content: "# Paper Global Config File\ntimings:\n  enabled: true\n  verbose: true" }
+                }
+            },
+            "logs": {
+                type: "folder",
+                children: {
+                    "latest.log": { type: "file", icon: "fa-file-alt text-slate-300", size: "45 KB", content: "[12:00:01] [Server thread/INFO]: Starting minecraft server version 1.20.4\n[12:00:02] [Server thread/INFO]: Loading properties\n[12:00:10] [Server thread/INFO]: Done (7.432s)! For help, type \"help\"\n[12:15:22] [Server thread/INFO]: Steve joined the game" }
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedSettings();
+            buildFileTreeUI();
+            fetchServerStatus(currentServerIp);
+            startAutoRefreshTimer();
+
+            // Append initial console boot message
+            appendConsoleLog("INFO", "MC-Dash Console Simulation initialized.");
+            appendConsoleLog("API", `Target server address set to: ${currentServerIp}`);
+        });
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-slate-900 border-white/10 text-slate-200";
+            let icon = "fa-circle-info text-sky-400";
+
+            if (type === 'success') {
+                bgClass = "bg-slate-900 border-emerald-500/30 text-emerald-300";
+                icon = "fa-circle-check text-brand-500";
+            } else if (type === 'error') {
+                bgClass = "bg-slate-900 border-red-500/30 text-red-300";
+                icon = "fa-circle-xmark text-red-500";
+            } else if (type === 'warning') {
+                bgClass = "bg-slate-900 border-amber-500/30 text-amber-300";
+                icon = "fa-triangle-exclamation text-amber-400";
+            }
+
+            toast.className = `glass-card ${bgClass} border p-3.5 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base"></i>
+                <span class="flex-grow">${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-slate-500 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        async function fetchServerStatus(serverIp) {
+            const startTime = performance.now();
+            updateLoadingUI(true);
+            appendConsoleLog("API", `Connecting to https://api.mcstatus.io/v2/status/java/${serverIp}...`);
+
+            try {
+                const response = await fetch(`https://api.mcstatus.io/v2/status/java/${encodeURIComponent(serverIp)}`);
+                const endTime = performance.now();
+                const calculatedPing = Math.round(endTime - startTime);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                currentServerData = data;
+                renderServerUI(data, calculatedPing);
+                
+                if (data.online) {
+                    appendConsoleLog("SUCCESS", `Server ONLINE [${data.players.online}/${data.players.max}] Ping: ${calculatedPing}ms`);
+                } else {
+                    appendConsoleLog("WARN", `Server OFFLINE or unreachable for address: ${serverIp}`);
+                }
+
+            } catch (error) {
+                console.error("API Fetch Error:", error);
+                renderOfflineUI(serverIp);
+                appendConsoleLog("ERROR", `Failed to fetch server data: ${error.message}`);
+                showToast(`Unable to fetch server status for ${serverIp}`, 'error');
+            } finally {
+                updateLoadingUI(false);
+            }
+        }
+
+        function renderServerUI(data, ping) {
+            const isOnline = data.online;
+            
+            // Header display
+            document.getElementById('active-server-display').textContent = data.host || currentServerIp;
+            const badge = document.getElementById('header-status-badge');
+            const statusPill = document.getElementById('status-pill');
+            const statusText = document.getElementById('status-text');
+            const statusDot = document.getElementById('status-dot-indicator');
+            const cardGlow = document.getElementById('status-card-glow');
+
+            if (isOnline) {
+                badge.className = "px-2 py-0.5 text-xs font-semibold rounded-full bg-brand-500/10 text-brand-500 border border-brand-500/30 flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span> Online`;
+
+                statusPill.className = "px-4 py-1.5 rounded-xl bg-brand-500/10 border border-brand-500/30 text-brand-500 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-brand-500/10";
+                statusText.textContent = "ONLINE";
+                statusDot.className = "absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand-500 border-2 border-slate-950 flex items-center justify-center text-[10px] text-white font-bold shadow-lg";
+                statusDot.textContent = "✓";
+                cardGlow.className = "absolute -right-16 -top-16 w-48 h-48 bg-brand-500/20 rounded-full blur-3xl pointer-events-none transition-all duration-700";
+            } else {
+                badge.className = "px-2 py-0.5 text-xs font-semibold rounded-full bg-red-500/10 text-red-500 border border-red-500/30 flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> Offline`;
+
+                statusPill.className = "px-4 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-red-500/10";
+                statusText.textContent = "OFFLINE";
+                statusDot.className = "absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-red-500 border-2 border-slate-950 flex items-center justify-center text-[10px] text-white font-bold shadow-lg";
+                statusDot.textContent = "✕";
+                cardGlow.className = "absolute -right-16 -top-16 w-48 h-48 bg-red-500/20 rounded-full blur-3xl pointer-events-none transition-all duration-700";
+            }
+
+            // Server Favicon
+            const faviconImg = document.getElementById('server-favicon');
+            if (data.icon) {
+                faviconImg.src = data.icon;
+            } else {
+                faviconImg.src = `https://placehold.co/64x64/1e293b/475569?text=${encodeURIComponent(currentServerIp.substring(0,2).toUpperCase())}`;
+            }
+
+            // Title & Software
+            document.getElementById('server-title-name').textContent = data.host || currentServerIp;
+            document.getElementById('server-software-display').textContent = `Software: ${data.software || (isOnline ? 'Vanilla / Custom Spigot' : 'Unknown')}`;
+
+            // MOTD
+            const motdBox = document.getElementById('motd-box');
+            if (isOnline && data.motd) {
+                if (data.motd.html) {
+                    motdBox.innerHTML = `<div class="motd-container">${data.motd.html}</div>`;
+                } else if (data.motd.clean) {
+                    motdBox.textContent = data.motd.clean;
+                } else {
+                    motdBox.textContent = "Welcome to the server!";
+                }
+            } else {
+                motdBox.innerHTML = `<span class="text-slate-500 italic">Server is currently offline or unreachable.</span>`;
+            }
+
+            // Meta Details
+            document.getElementById('meta-version').textContent = data.version?.name_clean || (isOnline ? "1.20.x" : "N/A");
+            document.getElementById('meta-protocol').textContent = data.version?.protocol || "-";
+            document.getElementById('meta-port').textContent = data.port || "25565";
+            document.getElementById('meta-last-updated').textContent = new Date().toLocaleTimeString();
+
+            // Detailed Server Info Card
+            document.getElementById('info-host').textContent = data.host || currentServerIp;
+            document.getElementById('info-port').textContent = data.port || 25565;
+            document.getElementById('info-edition').textContent = "Java Edition";
+            document.getElementById('info-software').textContent = data.software || "Spigot/Paper";
+            document.getElementById('info-map').textContent = "world";
+            document.getElementById('info-eula').textContent = data.eula_blocked ? "Blocked" : "Passed";
+
+            // Performance Gauges
+            const onlinePlayers = data.players?.online || 0;
+            const maxPlayers = data.players?.max || 20;
+            const capPercent = maxPlayers > 0 ? Math.min(Math.round((onlinePlayers / maxPlayers) * 100), 100) : 0;
+
+            updateGauge('gauge-players', capPercent, `${capPercent}%`, `${onlinePlayers} / ${maxPlayers} Online`);
+            
+            const displayPing = isOnline ? ping : 0;
+            const pingRating = displayPing < 60 ? "Optimal" : displayPing < 150 ? "Moderate" : "High Latency";
+            updateGauge('gauge-ping', isOnline ? Math.min(Math.round((displayPing / 300) * 100), 100) : 0, isOnline ? `${displayPing}ms` : '--', pingRating);
+
+            const healthPercent = isOnline ? 99 : 0;
+            updateGauge('gauge-health', healthPercent, `${healthPercent}%`, isOnline ? '20 TPS (Est.)' : '0 TPS');
+
+            // Render Player List
+            renderPlayerList(data.players?.list || [], onlinePlayers, maxPlayers);
+        }
+
+        function renderOfflineUI(serverIp) {
+            renderServerUI({
+                online: false,
+                host: serverIp,
+                port: 25565,
+                motd: { clean: "Server is offline" },
+                players: { online: 0, max: 0, list: [] }
+            }, 0);
+        }
+
+        function updateGauge(gaugePrefix, percentage, valText, subText) {
+            const path = document.getElementById(`${gaugePrefix}-path`);
+            const valEl = document.getElementById(`${gaugePrefix}-val`);
+            const subEl = document.getElementById(`${gaugePrefix}-sub`);
+
+            if (path) path.setAttribute('stroke-dasharray', `${percentage}, 100`);
+            if (valEl) valEl.textContent = valText;
+            if (subEl) subEl.textContent = subText;
+        }
+
+        function renderPlayerList(playerArray, onlineCount, maxCount) {
+            const container = document.getElementById('player-list-container');
+            const pill = document.getElementById('player-count-pill');
+            const note = document.getElementById('player-list-status-note');
+
+            pill.textContent = `${onlineCount} / ${maxCount}`;
+
+            if (!playerArray || playerArray.length === 0) {
+                if (onlineCount > 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full py-8 text-center glass-card bg-slate-950/40 rounded-xl border border-white/5">
+                            <i class="fa-solid fa-user-ninja text-3xl text-slate-600 mb-2"></i>
+                            <p class="text-xs text-slate-400 font-medium">${onlineCount} player(s) online (Player names hidden by server settings)</p>
+                        </div>
+                    `;
+                    note.textContent = "Server query player list restricted";
+                } else {
+                    container.innerHTML = `
+                        <div class="col-span-full py-8 text-center glass-card bg-slate-950/40 rounded-xl border border-white/5">
+                            <i class="fa-solid fa-users-slash text-3xl text-slate-600 mb-2"></i>
+                            <p class="text-xs text-slate-400 font-medium">No player list available / Server empty</p>
+                        </div>
+                    `;
+                    note.textContent = "0 active player sessions";
+                }
+                return;
+            }
+
+            container.innerHTML = playerArray.map(player => {
+                const name = player.name_clean || player.name_raw || player.name || "Player";
+                return `
+                    <div class="player-card glass-card bg-slate-950/50 p-2.5 rounded-xl border border-white/5 flex items-center gap-3 hover:border-brand-500/40 transition-all">
+                        <img src="https://mc-heads.net/avatar/${encodeURIComponent(name)}" 
+                             alt="${name}" 
+                             class="w-8 h-8 rounded-lg bg-slate-800 object-contain shadow"
+                             onerror="this.src='https://mc-heads.net/avatar/MHO'">
+                        <div class="overflow-hidden">
+                            <h4 class="text-xs font-bold text-slate-200 font-mono truncate">${name}</h4>
+                            <span class="text-[10px] text-brand-500 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Playing
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            note.textContent = `Showing ${playerArray.length} sampled player(s)`;
+        }
+
+        function filterPlayers() {
+            const query = document.getElementById('player-search-input').value.toLowerCase();
+            const cards = document.querySelectorAll('.player-card');
+            cards.forEach(card => {
+                const name = card.querySelector('h4').textContent.toLowerCase();
+                card.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function startAutoRefreshTimer() {
+            clearInterval(refreshTimerId);
+            clearInterval(countdownTimerId);
+
+            if (autoRefreshInterval <= 0) {
+                document.getElementById('countdown-text').textContent = "OFF";
+                return;
+            }
+
+            timerCountdown = autoRefreshInterval / 1000;
+            document.getElementById('countdown-text').textContent = `${timerCountdown}s`;
+
+            countdownTimerId = setInterval(() => {
+                timerCountdown--;
+                if (timerCountdown <= 0) {
+                    timerCountdown = autoRefreshInterval / 1000;
+                }
+                document.getElementById('countdown-text').textContent = `${timerCountdown}s`;
+            }, 1000);
+
+            refreshTimerId = setInterval(() => {
+                fetchServerStatus(currentServerIp);
+            }, autoRefreshInterval);
+        }
+
+        function manualRefresh() {
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('fa-spin');
+            fetchServerStatus(currentServerIp).finally(() => {
+                setTimeout(() => icon.classList.remove('fa-spin'), 600);
+            });
+            showToast("Refreshing server status...", "info");
+            startAutoRefreshTimer();
+        }
+
+        function applyNewServerIp() {
+            const val = document.getElementById('server-ip-input').value.trim();
+            if (!val) return;
+            currentServerIp = val;
+            fetchServerStatus(currentServerIp);
+            startAutoRefreshTimer();
+            showToast(`Target set to ${currentServerIp}`, "success");
+        }
+
+        function setPresetIp(ip) {
+            document.getElementById('server-ip-input').value = ip;
+            applyNewServerIp();
+        }
+
+        function updateLoadingUI(loading) {
+            // Visual spinner feedback
+        }
+
+        // Quick Actions
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Server IP copied: ${text}`, "success");
+                appendConsoleLog("INFO", `Server IP copied to clipboard: ${text}`);
+            }).catch(() => {
+                showToast("Failed to copy IP", "error");
+            });
+        }
+
+        function triggerJoinServer() {
+            copyToClipboard(currentServerIp);
+            showToast(`Copied IP! Launch Minecraft and paste ${currentServerIp}`, "success");
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 text-slate-400 hover:text-white hover:bg-white/5 transition-all";
+            });
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            const activeView = document.getElementById(`view-${tabName}`);
+
+            if (activeBtn && activeView) {
+                activeBtn.className = "tab-btn active-tab px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all bg-brand-500/10 text-brand-500 border border-brand-500/30";
+                activeView.classList.remove('hidden');
+            }
+        }
+
+        function appendConsoleLog(type, text) {
+            const consoleBox = document.getElementById('console-output');
+            if (!consoleBox) return;
+
+            const time = new Date().toLocaleTimeString();
+            let colorClass = "text-slate-300";
+
+            if (type === 'ERROR') colorClass = "text-red-400 font-bold";
+            if (type === 'WARN') colorClass = "text-amber-400";
+            if (type === 'SUCCESS') colorClass = "text-emerald-400";
+            if (type === 'API') colorClass = "text-sky-400";
+            if (type === 'CMD') colorClass = "text-purple-400";
+
+            const logLine = document.createElement('div');
+            logLine.className = "flex items-start gap-2 hover:bg-white/5 p-0.5 rounded transition-colors";
+            logLine.innerHTML = `<span class="text-slate-500 select-none">[${time}]</span> <span class="font-bold select-none">[${type}]</span> <span class="${colorClass}">${text}</span>`;
+
+            consoleBox.appendChild(logLine);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+            appendConsoleLog("INFO", "Console window cleared.");
+        }
+
+        function copyConsoleLogs() {
+            const logs = document.getElementById('console-output').innerText;
+            navigator.clipboard.writeText(logs);
+            showToast("Console logs copied to clipboard!", "success");
+        }
+
+        function handleConsoleInput(e) {
+            if (e.key === 'Enter') {
+                sendSimulatedCommand();
+            }
+        }
+
+        function sendSimulatedCommand() {
+            const input = document.getElementById('console-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+
+            appendConsoleLog("CMD", `> ${cmd}`);
+            input.value = '';
+
+            // Handle simulated commands
+            setTimeout(() => {
+                const lower = cmd.toLowerCase();
+                if (lower === '/help') {
+                    appendConsoleLog("INFO", "Available mock commands: /help, /status, /list, /tps, /say <msg>, /clear");
+                } else if (lower === '/status') {
+                    appendConsoleLog("SUCCESS", `Target: ${currentServerIp} | Status: ${currentServerData?.online ? 'ONLINE' : 'OFFLINE'}`);
+                } else if (lower === '/list') {
+                    appendConsoleLog("INFO", `Online Players (${currentServerData?.players?.online || 0}): ${(currentServerData?.players?.list || []).map(p => p.name_clean).join(', ') || 'None'}`);
+                } else if (lower === '/tps') {
+                    appendConsoleLog("SUCCESS", "TPS from last 1m, 5m, 15m: 20.0, 19.98, 20.0");
+                } else if (lower === '/clear') {
+                    clearConsole();
+                } else if (lower.startsWith('/say ')) {
+                    appendConsoleLog("INFO", `[Server] ${cmd.replace('/say ', '')}`);
+                } else {
+                    appendConsoleLog("WARN", `Unknown command "${cmd}". Type /help for assistance.`);
+                }
+            }, 200);
+        }
+
+        function buildFileTreeUI() {
+            const container = document.getElementById('file-tree-container');
+            container.innerHTML = renderFileTreeObject(SIMULATED_FILES, "");
+            previewFile('server.properties', SIMULATED_FILES['server.properties']);
+        }
+
+        function renderFileTreeObject(obj, pathPrefix) {
+            let html = '';
+            for (const [key, item] of Object.entries(obj)) {
+                const fullPath = pathPrefix ? `${pathPrefix}/${key}` : key;
+                if (item.type === 'folder') {
+                    html += `
+                        <div class="mb-1">
+                            <div class="flex items-center gap-2 px-2 py-1 hover:bg-slate-800 rounded cursor-pointer text-slate-300" onclick="toggleFolder('${fullPath}')">
+                                <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
+                                <span>${key}/</span>
+                            </div>
+                            <div id="folder-${fullPath}" class="pl-4 hidden border-l border-white/10 ml-2 mt-1 space-y-1">
+                                ${renderFileTreeObject(item.children, fullPath)}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="flex items-center justify-between px-2 py-1 hover:bg-slate-800 rounded cursor-pointer text-slate-400 hover:text-white" 
+                             onclick='previewFile("${key}", ${JSON.stringify(item)})'>
+                            <div class="flex items-center gap-2 truncate">
+                                <i class="fa-solid ${item.icon || 'fa-file'} text-xs"></i>
+                                <span class="truncate">${key}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            return html;
+        }
+
+        function toggleFolder(folderId) {
+            const el = document.getElementById(`folder-${folderId}`);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function previewFile(fileName, fileObj) {
+            document.getElementById('preview-file-name').textContent = fileName;
+            document.getElementById('preview-file-size').textContent = fileObj.size || '1.0 KB';
+            document.getElementById('preview-file-content').textContent = fileObj.content || '# Read only preview';
+        }
+
+        function copyFileContent() {
+            const content = document.getElementById('preview-file-content').textContent;
+            navigator.clipboard.writeText(content);
+            showToast("File preview copied to clipboard!", "success");
+        }
+
+        function toggleSettingsModal(show) {
+            const modal = document.getElementById('settings-modal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function saveDashboardSettings() {
+            const defaultIp = document.getElementById('setting-default-ip').value.trim();
+            const interval = parseInt(document.getElementById('setting-refresh-interval').value);
+
+            if (defaultIp) {
+                currentServerIp = defaultIp;
+                document.getElementById('server-ip-input').value = defaultIp;
+            }
+
+            autoRefreshInterval = interval;
+
+            localStorage.setItem('mcdash_default_ip', currentServerIp);
+            localStorage.setItem('mcdash_interval', autoRefreshInterval);
+            localStorage.setItem('mcdash_accent', currentAccentColor);
+
+            toggleSettingsModal(false);
+            fetchServerStatus(currentServerIp);
+            startAutoRefreshTimer();
+            showToast("Settings saved successfully!", "success");
+        }
+
+        function loadSavedSettings() {
+            const savedIp = localStorage.getItem('mcdash_default_ip');
+            const savedInterval = localStorage.getItem('mcdash_interval');
+            const savedAccent = localStorage.getItem('mcdash_accent');
+
+            if (savedIp) {
+                currentServerIp = savedIp;
+                document.getElementById('server-ip-input').value = savedIp;
+                document.getElementById('setting-default-ip').value = savedIp;
+            }
+
+            if (savedInterval !== null) {
+                autoRefreshInterval = parseInt(savedInterval);
+                document.getElementById('setting-refresh-interval').value = savedInterval;
+            }
+
+            if (savedAccent) {
+                setAccentTheme(savedAccent);
+            }
+        }
+
+        function setAccentTheme(colorHex) {
+            currentAccentColor = colorHex;
+            document.documentElement.style.setProperty('--accent-color', colorHex);
+            document.documentElement.style.setProperty('--accent-glow', `${colorHex}40`);
+        }
+
+        function resetSettings() {
+            localStorage.clear();
+            currentServerIp = "play.hypixel.net";
+            autoRefreshInterval = 10000;
+            document.getElementById('server-ip-input').value = currentServerIp;
+            document.getElementById('setting-default-ip').value = currentServerIp;
+            document.getElementById('setting-refresh-interval').value = "10000";
+            setAccentTheme('#4CAF50');
+            showToast("Settings reset to defaults", "info");
+        }
+    </script>
+</body>
+</html>
