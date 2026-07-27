@@ -2,288 +2,269 @@
 
 # 🎮 Minecraft Server Dashboard
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=28&pause=1000&color=4CAF50&center=true&vCenter=true&width=900&lines=Modern+Minecraft+Server+Dashboard;Real-Time+Server+Monitoring;Beautiful+Glassmorphism+UI;Powered+by+MCStatus+API" />
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=28&pause=1000&color=4CAF50&center=true&vCenter=true&width=900&lines=Modern+Minecraft+Server+Dashboard;Real-Time+Server+Status;Beautiful+Glassmorphism+UI;HTML+%7C+CSS+%7C+JavaScript;Powered+by+MCStatus+API" />
 
-<p>
+<p align="center">
 
-<img src="https://img.shields.io/github/stars/YOUR_USERNAME/YOUR_REPOSITORY?style=for-the-badge&color=4CAF50">
-<img src="https://img.shields.io/github/forks/YOUR_USERNAME/YOUR_REPOSITORY?style=for-the-badge">
-<img src="https://img.shields.io/github/license/YOUR_USERNAME/YOUR_REPOSITORY?style=for-the-badge">
-<img src="https://img.shields.io/github/issues/YOUR_USERNAME/YOUR_REPOSITORY?style=for-the-badge">
-<img src="https://img.shields.io/github/last-commit/YOUR_USERNAME/YOUR_REPOSITORY?style=for-the-badge">
+<img src="https://img.shields.io/github/stars/USERNAME/REPO?style=for-the-badge&logo=github&color=4CAF50">
+<img src="https://img.shields.io/github/forks/USERNAME/REPO?style=for-the-badge&logo=github">
+<img src="https://img.shields.io/github/license/USERNAME/REPO?style=for-the-badge">
+<img src="https://img.shields.io/github/last-commit/USERNAME/REPO?style=for-the-badge">
+<img src="https://img.shields.io/github/repo-size/USERNAME/REPO?style=for-the-badge">
 
 </p>
 
-**A modern Minecraft Java Server Dashboard with live status, player information, server analytics, and a beautiful gaming-inspired interface.**
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:4CAF50,100:00BCD4&height=220&section=header&text=Minecraft%20Dashboard&fontSize=45&fontColor=ffffff&animation=fadeIn"/>
 
 ---
 
-</div>
+## ⚡ Live Preview
 
-# 📖 About
+<img src="preview.gif" width="100%">
 
-Minecraft Server Dashboard is a lightweight web application that allows players and server administrators to monitor Minecraft Java Edition servers in real time.
-
-The dashboard retrieves live server information using the **MCStatus API** and presents it in a clean, modern interface with smooth animations and responsive design.
-
-Perfect for:
-
-- Minecraft communities
-- SMP servers
-- Aternos servers
-- Personal servers
-- Public Minecraft networks
+> Replace **preview.gif** with your screen recording GIF.
 
 ---
 
 # ✨ Features
 
-## 🌐 Server Monitoring
+<table>
+<tr>
 
-- ✅ Live Online/Offline Status
-- ✅ Player Count
-- ✅ Max Players
-- ✅ Server Version
-- ✅ Protocol
-- ✅ Ping
-- ✅ MOTD
-- ✅ Server Software
-- ✅ Server Icon (Favicon)
+<td width="50%">
 
----
+### 🎮 Server Monitoring
 
-## 👥 Players
+✅ Live Status
 
-- Player Avatars
-- Online Player List
-- MC-Heads Integration
+✅ Online Players
 
----
+✅ Server Version
 
-## 📊 Dashboard
+✅ MOTD
 
-- Circular Gauges
-- Server Analytics
-- Auto Refresh
-- Manual Refresh
-- Copy Server IP
-- Quick Actions
+✅ Ping
 
----
+✅ Protocol
 
-## ⚙️ Built-in Tools
+✅ Server Icon
 
-- Settings Panel
-- Simulated Console
-- Simulated File Explorer
-- Quick Server Presets
+✅ Software Detection
 
----
+</td>
 
-## 🎨 UI
+<td width="50%">
 
-- Glassmorphism Design
-- Gaming Theme
-- Smooth Animations
-- Mobile Responsive
-- Desktop Optimized
+### 🎨 Dashboard
 
----
+✅ Glassmorphism UI
 
-# 📸 Preview
+✅ Mobile Responsive
 
-```
-screenshots/
-├── dashboard.png
-├── console.png
-├── settings.png
-├── files.png
-└── mobile.png
-```
+✅ Dark Theme
+
+✅ Auto Refresh
+
+✅ Quick Actions
+
+✅ Settings Panel
+
+✅ Server Presets
+
+✅ Smooth Animations
+
+</td>
+
+</tr>
+</table>
 
 ---
 
-# 🎥 Demo
+# 🖥️ Dashboard Preview
 
-Add your GIF here
+<p align="center">
 
-```
-preview.gif
-```
+<img src="screenshots/dashboard.png" width="90%">
 
----
-
-# 🚀 Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-```
-
-Open
-
-```
-minecraft_server_dashboard.html
-```
-
-No dependencies.
-
-No backend.
-
-No database.
-
-Just open in your browser.
+</p>
 
 ---
 
-# 🛠 Technologies
+# 🚀 Built With
 
-- HTML5
-- Tailwind CSS
-- JavaScript
-- Font Awesome
-- Google Fonts
+<p align="center">
+
+<img src="https://skillicons.dev/icons?i=html,css,js,github,vscode"/>
+
+</p>
 
 ---
 
 # 🌐 APIs
 
-## MCStatus API
-
-```
-https://api.mcstatus.io/v2/status/java/{server}
-```
-
-Used for
-
-- Server Status
-- Players
-- MOTD
-- Version
-- Ping
-- Protocol
+| API | Purpose |
+|------|----------|
+| MCStatus API | Live Minecraft Status |
+| MC-Heads | Player Avatars |
 
 ---
 
-## MC-Heads
+# 📊 Feature Cards
 
-```
-https://mc-heads.net/avatar/{player}
-```
+<table>
+<tr>
 
-Used for
+<td align="center" width="33%">
 
-- Player Avatars
+## 🟢
+
+### Live Status
+
+Real-time server monitoring using MCStatus API.
+
+</td>
+
+<td align="center" width="33%">
+
+## 👥
+
+### Players
+
+Shows online players and avatars instantly.
+
+</td>
+
+<td align="center" width="33%">
+
+## 📡
+
+### Ping
+
+Displays latency with animated gauges.
+
+</td>
+
+</tr>
+
+<tr>
+
+<td align="center">
+
+## 🎨
+
+### Glass UI
+
+Beautiful gaming inspired interface.
+
+</td>
+
+<td align="center">
+
+## ⚙️
+
+### Settings
+
+Customize refresh interval and theme.
+
+</td>
+
+<td align="center">
+
+## 📱
+
+### Responsive
+
+Optimized for Desktop, Tablet & Mobile.
+
+</td>
+
+</tr>
+</table>
 
 ---
 
 # 📂 Project Structure
 
-```
+```text
 Minecraft-Server-Dashboard
 │
 ├── minecraft_server_dashboard.html
+├── screenshots/
+│     ├── dashboard.png
+│     └── preview.gif
+│
 ├── README.md
 │
-├── assets/
-│
-├── screenshots/
-│
-└── preview.gif
+└── assets/
 ```
 
 ---
 
-# 📱 Responsive
+# 📈 Roadmap
 
-✔ Desktop
-
-✔ Tablet
-
-✔ Mobile
-
----
-
-# ⚡ Performance
-
-- Lightweight
-- Fast Loading
-- No Framework Required
-- Optimized JavaScript
-- Responsive Layout
-
----
-
-# 🛣 Roadmap
-
-- [x] Java Server Support
+- [x] Live Server Status
+- [x] Player List
+- [x] Server Icon
+- [x] MOTD
 - [x] Glass UI
 - [x] Auto Refresh
-- [x] Player Avatars
-- [x] Settings
-- [x] Console Simulation
-- [x] File Explorer Simulation
+- [x] File Explorer (Simulation)
+- [x] Console (Simulation)
 - [ ] Bedrock Support
-- [ ] Multi Server Dashboard
-- [ ] PWA
-- [ ] Discord Integration
-- [ ] Notifications
-- [ ] Real RCON Console
-- [ ] Server Logs
+- [ ] RCON Support
 - [ ] Plugin Manager
+- [ ] TPS Graph
+- [ ] Discord Integration
+- [ ] PWA
+- [ ] Multi Server Dashboard
+
+---
+
+# 📸 Screenshots
+
+| Dashboard | Console |
+|-----------|---------|
+| ![](screenshots/dashboard.png) | ![](screenshots/console.png) |
+
+| File Explorer | Settings |
+|---------------|----------|
+| ![](screenshots/files.png) | ![](screenshots/settings.png) |
+
+---
+
+# ⭐ Support
+
+If you like this project
+
+⭐ Star this Repository
+
+🍴 Fork it
+
+🐞 Report Issues
+
+💡 Suggest Features
 
 ---
 
 # 🤝 Contributing
 
-Contributions are always welcome.
+Pull Requests are welcome!
 
-1. Fork Repository
-
-2. Create Branch
-
-```bash
-git checkout -b feature-name
-```
-
-3. Commit
-
-```bash
-git commit -m "Added new feature"
-```
-
-4. Push
-
-```bash
-git push origin feature-name
-```
-
-5. Open Pull Request
-
----
-
-# ⚠️ Disclaimer
-
-This project is an **independent open-source dashboard** created for educational and personal use.
-
-It is **not affiliated with, endorsed by, or sponsored by Mojang Studios, Microsoft, Aternos, or any Minecraft server hosting provider.**
-
-Server information is retrieved from public APIs and may occasionally be delayed or unavailable.
-
-The built-in **Console** and **File Explorer** are demonstration interfaces and **do not provide real server administration or remote access**.
-
-Minecraft is a trademark of Mojang Studios.
+Feel free to improve the dashboard.
 
 ---
 
 # ❤️ Credits
 
-- MCStatus API
-- MC-Heads
-- Font Awesome
-- Google Fonts
-- Tailwind CSS
+MCStatus API
+
+MC-Heads
+
+Tailwind CSS
+
+Font Awesome
+
+Google Fonts
 
 ---
 
@@ -291,28 +272,10 @@ Minecraft is a trademark of Mojang Studios.
 
 MIT License
 
-Feel free to use, modify and improve this project.
-
 ---
 
-# ⭐ Support
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00BCD4,100:4CAF50&height=120&section=footer"/>
 
-If you found this project useful:
-
-⭐ Star the repository
-
-🍴 Fork the project
-
-🐛 Report Issues
-
-💡 Suggest Features
-
----
-
-<div align="center">
-
-## 🎮 Happy Crafting!
-
-Made with ❤️ for the Minecraft Community
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&pause=1000&color=4CAF50&center=true&vCenter=true&width=900&lines=Made+with+❤️+for+Minecraft+Players;Thanks+for+Visiting!;Happy+Coding!"/>
 
 </div>
